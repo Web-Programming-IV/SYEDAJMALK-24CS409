@@ -2,26 +2,16 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-const JWT_ALGORITHM = 'HS256';
-const JWT_EXPIRATION = '1h';
-
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
-  if (!secret || !secret.trim()) {
-    throw new Error('JWT_SECRET must be configured.');
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is not configured.');
   }
   return secret;
 }
 
 function signToken(payload) {
-  return jwt.sign(payload, getJwtSecret(), {
-    algorithm: JWT_ALGORITHM,
-    expiresIn: JWT_EXPIRATION,
-  });
-}
-
-function verifyToken(token) {
-  return jwt.verify(token, getJwtSecret(), { algorithms: [JWT_ALGORITHM] });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: '7d' });
 }
 
 function hashPassword(password) {
@@ -41,16 +31,17 @@ function verifyPassword(password, storedHash) {
 
 async function requireAuth(req, res, next) {
   try {
-    const authHeader = req.headers.authorization || '';
-    const token = authHeader.startsWith('Bearer ')
-      ? authHeader.slice(7).trim()
+    const authHeader = (req.headers.authorization || '').trim();
+    const match = authHeader.match(/^Bearer\s+(.+)$/i);
+    const token = match
+      ? match[1].trim().replace(/^["']|["']$/g, '')
       : null;
 
     if (!token) {
       return res.status(401).json({ success: false, message: 'Authentication required.' });
     }
 
-    const decoded = verifyToken(token);
+    const decoded = jwt.verify(token, getJwtSecret());
     if (!decoded || !decoded.userId) {
       return res.status(401).json({ success: false, message: 'Invalid or expired token.' });
     }
@@ -63,13 +54,11 @@ async function requireAuth(req, res, next) {
     req.user = user;
     next();
   } catch (error) {
-    if (error.name === 'TokenExpiredError') {
-      return res.status(401).json({ success: false, message: 'Authentication token has expired.' });
-    }
-    if (error.name === 'JsonWebTokenError') {
-      return res.status(401).json({ success: false, message: 'Invalid authentication token.' });
-    }
-    return res.status(401).json({ success: false, message: 'Authentication failed.' });
+    const message =
+      error.name === 'TokenExpiredError'
+        ? 'Token expired. Please sign in again.'
+        : 'Invalid or expired token.';
+    return res.status(401).json({ success: false, message });
   }
 }
 

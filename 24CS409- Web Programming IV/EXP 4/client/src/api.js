@@ -10,15 +10,10 @@ async function request(path, options = {}, token = null) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  let response;
-  try {
-    response = await fetch(`${API_BASE}${path}`, {
-      ...options,
-      headers,
-    });
-  } catch {
-    throw new Error('Unable to connect to the server. Please check your connection and try again.');
-  }
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+  });
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {

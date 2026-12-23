@@ -67,10 +67,6 @@ const PORT = process.env.PORT || 5000;
 
 async function startServer() {
   try {
-    if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
-      throw new Error('JWT_SECRET environment variable is required.');
-    }
-
     if (process.env.MONGO_URI) {
       await mongoose.connect(process.env.MONGO_URI);
       console.log('MongoDB connected successfully!');

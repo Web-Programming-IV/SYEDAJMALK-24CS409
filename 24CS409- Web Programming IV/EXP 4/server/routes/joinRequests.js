@@ -1,5 +1,4 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const JoinRequest = require('../models/JoinRequest');
 const Project = require('../models/Project');
 const { requireAuth } = require('../middleware/auth');
@@ -14,10 +13,6 @@ const ALLOWED_ROLES = [
   'Other',
 ];
 
-function isValidObjectId(id) {
-  return mongoose.isValidObjectId(id);
-}
-
 // POST /api/join-requests - Submit a join request
 router.post('/', requireAuth, async (req, res) => {
   try {
@@ -25,9 +20,6 @@ router.post('/', requireAuth, async (req, res) => {
 
     if (!projectId) {
       return res.status(400).json({ success: false, message: 'Project ID is required.' });
-    }
-    if (!isValidObjectId(projectId)) {
-      return res.status(400).json({ success: false, message: 'Valid project ID is required.' });
     }
     if (!role || !ALLOWED_ROLES.includes(role)) {
       return res.status(400).json({ success: false, message: 'Valid preferred role is required.' });
@@ -140,10 +132,6 @@ router.get('/received', requireAuth, async (req, res) => {
 // PUT /api/join-requests/:id/accept - Accept a pending request (owner only)
 router.put('/:id/accept', requireAuth, async (req, res) => {
   try {
-    if (!isValidObjectId(req.params.id)) {
-      return res.status(400).json({ success: false, message: 'Valid join request ID is required.' });
-    }
-
     const joinRequest = await JoinRequest.findById(req.params.id);
     if (!joinRequest) {
       return res.status(404).json({ success: false, message: 'Join request not found.' });
@@ -191,10 +179,6 @@ router.put('/:id/accept', requireAuth, async (req, res) => {
 // PUT /api/join-requests/:id/reject - Reject a pending request (owner only)
 router.put('/:id/reject', requireAuth, async (req, res) => {
   try {
-    if (!isValidObjectId(req.params.id)) {
-      return res.status(400).json({ success: false, message: 'Valid join request ID is required.' });
-    }
-
     const joinRequest = await JoinRequest.findById(req.params.id);
     if (!joinRequest) {
       return res.status(404).json({ success: false, message: 'Join request not found.' });
@@ -237,10 +221,6 @@ router.put('/:id/reject', requireAuth, async (req, res) => {
 // DELETE /api/join-requests/:id - Cancel a pending request (applicant only)
 router.delete('/:id', requireAuth, async (req, res) => {
   try {
-    if (!isValidObjectId(req.params.id)) {
-      return res.status(400).json({ success: false, message: 'Valid join request ID is required.' });
-    }
-
     const joinRequest = await JoinRequest.findById(req.params.id);
     if (!joinRequest) {
       return res.status(404).json({ success: false, message: 'Join request not found.' });
