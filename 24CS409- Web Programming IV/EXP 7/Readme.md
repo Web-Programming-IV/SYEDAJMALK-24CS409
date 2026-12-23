@@ -687,11 +687,12 @@ export default RealTimeChat;
 
 
 ## Output
-Capture manually from two browser windows open to `http://localhost:5173/` → **Messages**:
-- Window 1 signed in as `alex@ideaspace.dev` showing green **Connected** badge and sent message.
-- Window 2 signed in as `arun@ideaspace.dev` receiving the message instantly without refreshing.
+- `Screenshots/Screenshot 2026-12-23 120743.png`
+- `Screenshots/Screenshot 2026-12-23 120800.png`
 
-*(No screenshots captured automatically because Chrome remote debugging is not enabled.)*
+![EXP 7 Output 1](Screenshots/Screenshot%202026-12-23%20120743.png)
+
+![EXP 7 Output 2](Screenshots/Screenshot%202026-12-23%20120800.png)
 
 ## Result
 Two or more authenticated browser clients exchange messages instantaneously using Socket.IO, with full message history persisted in MongoDB and connection/error states displayed in the UI.

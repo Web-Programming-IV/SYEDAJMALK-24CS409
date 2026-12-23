@@ -2453,12 +2453,12 @@ export default App;
 
 
 ## Output
-Capture manually from the live app (`http://localhost:5173/`):
-- Dashboard displaying live MongoDB ideas and projects.
-- Creating and updating an idea/project persisted across refresh.
-- Collaborators list loaded from `GET /api/users`.
+- `Screenshots/Screenshot 2026-12-23 121258.png`
+- `Screenshots/Screenshot 2026-12-23 121334.png`
 
-*(No screenshots captured automatically because Chrome remote debugging is not enabled.)*
+![EXP 6 Output 1](Screenshots/Screenshot%202026-12-23%20121258.png)
+
+![EXP 6 Output 2](Screenshots/Screenshot%202026-12-23%20121334.png)
 
 ## Result
 The React frontend successfully communicates with the Express backend and MongoDB database. Users can register, log in, view, create, and update ideas, projects, and collaborators dynamically through the frontend.
